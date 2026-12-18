@@ -1,34 +1,134 @@
-# Multi-Cloud Infrastructure Automation
 
-## Project Overview
+# Multi-Cloud Infrastructure Automation and Self-Service Platform
 
-An individual infrastructure automation project demonstrating Infrastructure as Code and Kubernetes-based resource management using OpenTofu and Crossplane.
+## 1. Project Overview
 
-The project uses a local Kubernetes environment to demonstrate automated infrastructure provisioning, resource orchestration, and configuration validation without requiring paid cloud resources.
+An individual, resume-oriented Cloud DevOps and Platform Engineering project demonstrating Infrastructure as Code (IaC), Kubernetes orchestration, and self-service application provisioning.
 
-## Key Features
+The platform combines OpenTofu and Crossplane to automate infrastructure configuration and Kubernetes resource management.
 
-- Infrastructure provisioning using OpenTofu.
+It uses a local Kubernetes environment to demonstrate infrastructure automation without requiring paid AWS, Azure, or GCP resources.
+
+## 2. Key Features
+
+- Infrastructure as Code using OpenTofu.
 - Reusable infrastructure modules.
-- Kubernetes namespace automation.
-- Crossplane-based resource management.
-- Nginx application deployment with two replicas.
-- GitHub Actions workflow for infrastructure validation.
-- Local Kubernetes environment using kind and Docker Desktop.
+- Automated Kubernetes namespace provisioning.
+- Crossplane-based self-service platform API.
+- Custom WebApp resource definition using Crossplane XRD.
+- Automated Kubernetes Deployment and Service creation.
+- Configurable container image and replica count.
+- Application scaling from 2 to 3 replicas.
+- GitHub Actions continuous integration.
+- Automated security scanning using Checkov.
+- Local Kubernetes cluster using kind and Docker Desktop.
 
-## Technology Stack
+## 3. Technology Stack
 
-- OpenTofu
-- Crossplane
-- Kubernetes
-- kind
-- Docker Desktop
-- Helm
-- Git
-- GitHub Actions
-- Nginx
+| Category | Technologies |
+|---|---|
+| Infrastructure as Code | OpenTofu |
+| Platform Engineering | Crossplane |
+| Container Orchestration | Kubernetes |
+| Local Cluster | kind |
+| Container Runtime | Docker Desktop |
+| Package Management | Helm |
+| Application | Nginx |
+| CI/CD | GitHub Actions |
+| Security Scanning | Checkov |
+| Version Control | Git and GitHub |
+| Development Environment | Windows 11, Ubuntu WSL, VS Code |
 
-## Project Structure
+## 4. Architecture
+
+```mermaid
+flowchart TD
+    A[Developer] --> B[WebApp YAML Request]
+    B --> C[Crossplane XRD]
+    C --> D[Crossplane Composition]
+    D --> E[Patch and Transform Function]
+    E --> F[Kubernetes Provider]
+    F --> G[Deployment]
+    F --> H[ClusterIP Service]
+    G --> I[Nginx Pods]
+    H --> I
+
+    J[OpenTofu] --> K[Kubernetes Namespaces]
+    L[GitHub Repository] --> M[GitHub Actions]
+    M --> N[OpenTofu Validation]
+    M --> O[Checkov Security Scan]
+```
+
+## 5. Project Implementation
+
+### OpenTofu Infrastructure Automation
+
+- Created reusable namespace modules.
+- Configured Kubernetes provider integration.
+- Provisioned development and lab namespaces.
+- Validated infrastructure configuration.
+
+### Crossplane Self-Service Platform
+
+- Installed Crossplane v2.
+- Configured the Kubernetes provider.
+- Created a custom WebApp Composite Resource Definition.
+- Created a Composition using the Patch and Transform function.
+- Configured a namespaced Kubernetes ProviderConfig.
+- Automated Deployment and Service provisioning.
+
+### Kubernetes Application Deployment
+
+- Deployed Nginx using a custom WebApp request.
+- Created two application replicas initially.
+- Exposed the application through a ClusterIP Service.
+- Verified the Nginx welcome page through port forwarding.
+- Updated the requested replica count from 2 to 3.
+- Verified that all three replicas became ready.
+
+### CI/CD and Security
+
+GitHub Actions automates:
+
+1. OpenTofu formatting checks.
+2. OpenTofu initialization and validation.
+3. Checkov infrastructure and Kubernetes security scanning.
+
+The workflow was successfully executed on GitHub.
+
+## 6. Self-Service Application Example
+
+Developers can request an application using a simple YAML manifest:
+
+```yaml
+apiVersion: platform.example.com/v1alpha1
+kind: WebApp
+metadata:
+  name: demo-webapp
+  namespace: crossplane-managed
+spec:
+  image: nginx:1.27
+  replicas: 3
+```
+
+Crossplane processes the request through its Composition and provisions the corresponding Kubernetes Deployment and Service.
+
+## 7. Project Validation Results
+
+| Test | Result |
+|---|---|
+| OpenTofu formatting | Passed |
+| OpenTofu validation | Passed |
+| Namespace provisioning | Passed |
+| Crossplane WebApp synchronization | Passed |
+| Deployment creation | Passed |
+| Service creation | Passed |
+| Nginx browser access | Passed |
+| Scaling from 2 to 3 replicas | Passed |
+| GitHub Actions validation | Passed |
+| Checkov workflow | Passed |
+
+## 8. Repository Structure
 
 ```text
 Multi-Cloud-Infrastructure-Automation/
@@ -37,18 +137,24 @@ Multi-Cloud-Infrastructure-Automation/
 │   └── workflows/
 │       └── ci.yml
 │
-├── crossplane/
-│   ├── provider.yaml
-│   ├── providerconfig.yaml
-│   ├── rbac.yaml
-│   ├── namespace.yaml
-│   └── deployment.yaml
-│
 ├── infrastructure/
 │   ├── main.tf
 │   └── modules/
 │       └── namespace/
 │           └── main.tf
+│
+├── crossplane/
+│   ├── provider.yaml
+│   ├── providerconfig.yaml
+│   ├── rbac.yaml
+│   ├── namespace.yaml
+│   ├── deployment.yaml
+│   └── platform-api/
+│       ├── webapp-xrd.yaml
+│       ├── webapp-composition-v4.yaml
+│       ├── function-patch-and-transform.yaml
+│       ├── providerconfig-v2.yaml
+│       └── demo-webapp.yaml
 │
 ├── documentation/
 │   └── README.md
@@ -62,38 +168,16 @@ Multi-Cloud-Infrastructure-Automation/
 └── PROJECT_OVERVIEW.md
 ```
 
-## Implementation Highlights
+## 9. Future Enhancements
 
-### OpenTofu
-Created reusable modules to provision Kubernetes namespaces and manage infrastructure declaratively.
-
-### Crossplane
-Installed Crossplane and its Kubernetes provider to manage Kubernetes resources through declarative manifests.
-
-### Kubernetes
-Created a local kind cluster and deployed an Nginx application with two replicas.
-
-### CI Automation
-Created a GitHub Actions workflow to check OpenTofu formatting and validate configuration.
-
-## Validation
-
-- OpenTofu formatting check: Passed.
-- OpenTofu configuration validation: Passed.
-- Kubernetes namespace provisioning: Passed.
-- Crossplane synchronization: Passed.
-- Nginx deployment: Passed.
-- Two application pods: Running.
-
-## Future Scope
-
-- AWS, Azure, and GCP provider integrations.
-- GitOps automation with Argo CD.
+- AWS, Azure and GCP provider integrations.
+- GitOps deployment using Argo CD.
 - Monitoring with Prometheus and Grafana.
-- Automated infrastructure testing.
+- Expanded automated infrastructure testing.
+- Policy enforcement and advanced platform governance.
 
-## Project Status
+## 10. Project Status
 
-Local infrastructure automation prototype successfully implemented and validated.
+The local Kubernetes-based infrastructure automation and self-service provisioning prototype has been implemented and tested successfully.
 
-**Note:** This project currently demonstrates infrastructure automation on a local Kubernetes cluster. It does not provision resources in actual AWS, Azure, or GCP accounts.
+**Implementation scope:** This project currently demonstrates infrastructure automation on a local Kubernetes cluster. It does not claim actual resource provisioning across AWS, Azure or GCP.
