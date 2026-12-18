@@ -1,3 +1,4 @@
+
 name: Multi-Cloud Infrastructure CI
 
 on:
@@ -8,6 +9,7 @@ on:
 
 jobs:
   validate:
+    name: OpenTofu Validation
     runs-on: ubuntu-latest
 
     steps:
@@ -27,3 +29,18 @@ jobs:
       - name: Validate OpenTofu configuration
         run: tofu validate
         working-directory: infrastructure
+
+  security-scan:
+    name: Checkov Security Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Checkov
+        uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: .
+          framework: terraform,kubernetes
+          soft_fail: true
