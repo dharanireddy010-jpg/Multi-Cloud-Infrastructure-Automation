@@ -1,0 +1,29 @@
+name: Multi-Cloud Infrastructure CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install OpenTofu
+        uses: opentofu/setup-opentofu@v1
+
+      - name: Check OpenTofu formatting
+        run: tofu fmt -check -recursive infrastructure/
+
+      - name: Initialize OpenTofu
+        run: tofu init -backend=false
+        working-directory: infrastructure
+
+      - name: Validate OpenTofu configuration
+        run: tofu validate
+        working-directory: infrastructure
